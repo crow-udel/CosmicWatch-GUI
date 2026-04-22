@@ -1,0 +1,57 @@
+from tkinter import *
+from tkinter import ttk
+from tkinter import filedialog
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure 
+from matplotlib.backends.backend_tkagg import (FigureCanvasTkAgg,NavigationToolbar2Tk)
+
+from DataHandler import *
+from Plotter import *
+#import gc
+
+def openFile():
+    filepath = filedialog.askopenfilename(filetypes=[("Text Files","*.txt"), ("All Files","*.*")],
+                                          title="Select data file")
+    if not filepath:
+        print("No file selected")
+        return
+
+    parsed_data = datafile_to_eventarray(filepath)
+    print(f"Parsed Data Length: {len(parsed_data)}")
+    if len(parsed_data) == 0:
+        print("No data was parsed from file.")
+        return
+
+    for event in parsed_data[:5]:
+        print(vars(event))  # Debugging
+
+    fig = Figure(figsize=(5, 5), dpi=100)
+    ax = fig.add_subplot(111)  # Create axis
+
+    plot_ADC_hist(parsed_data, "DetB_ADC", 100, "111", ax=ax)  # Pass ax to function
+
+    canvas = FigureCanvasTkAgg(fig, master=main)
+    canvas.draw()
+    canvas.get_tk_widget().grid(row=0, column=0, sticky="nsew")
+
+    toolbar_frame = ttk.Frame(main)
+    toolbar_frame.grid(row=1, column=0, sticky="ew")
+
+    toolbar = NavigationToolbar2Tk(canvas, toolbar_frame)
+    toolbar.update()
+    toolbar.pack(side=TOP, fill=X)
+
+main = Tk()
+main.title("CosmicWatch Data Analyzer")
+main.geometry("420x420")
+
+icon = PhotoImage(file='logo.png')
+main.iconphoto(True, icon)
+
+frm = ttk.Frame(main, padding=10)
+frm.grid()
+
+ttk.Label(frm, text="Hello World!").grid(column=0, row=0)
+ttk.Button(frm, text="Data Select", command=openFile).grid(column=1, row=0)
+
+main.mainloop()
